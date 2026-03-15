@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("USER") // ADMIN or USER
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meetings  Meeting[] @relation("Organizer")
+}
+
+model Room {
+  id        String   @id @default(uuid())
+  name      String
+  zoomLink  String
+  meetingId String
+  passcode  String?
+  capacity  Int
+  color     String   @default("#3b82f6") // Default blue
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meetings  Meeting[]
+}
+
+model Meeting {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  status      String   @default("SCHEDULED") // SCHEDULED, ONGOING, FINISHED, CANCELLED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizerId String
+  organizer   User     @relation("Organizer", fields: [organizerId], references: [id])
+
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id])
+
+  participants Participant[]
+}
+
+model Participant {
+  id        String   @id @default(uuid())
+  email     String
+  meetingId String
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Zoom Meeting Room Manager",
+  "description": "A modern web application to schedule meetings and automatically assign Zoom meeting rooms.",
+  "requestFramePermissions": []
+}
